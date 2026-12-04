@@ -350,6 +350,20 @@ test('Widerruf, leere Responses, fehlende Verbindung und Rate Limits bleiben sic
     page.getByRole('link', { name: 'Ausgaben', exact: true }),
   ).toHaveCount(0);
   await screenshot(page, 'leer.png');
+  await request.post(`${fixtureOrigin}/__state?mode=hidden-publication`);
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Hier beginnt das Magazin.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'RSS-Feed', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('link', { name: 'Aktuell', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Noch keine Artikel veröffentlicht.' }),
+  ).toBeVisible();
+  expect((await request.get('/rss.xml')).status()).toBe(503);
+
   for (const mode of ['broken', 'offline', 'limited', 'invalid', 'forbidden']) {
     await request.post(`${fixtureOrigin}/__state?mode=${mode}`);
     await page.goto('/');

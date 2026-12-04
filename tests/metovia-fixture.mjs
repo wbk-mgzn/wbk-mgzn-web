@@ -302,6 +302,7 @@ createServer((request, response) => {
   if (mode === 'limited')
     return response.writeHead(429, { 'retry-after': '60' }).end();
   if (mode === 'forbidden') return response.writeHead(403).end();
+  if (mode === 'hidden-publication') return response.writeHead(404).end();
   if (mode === 'broken') return response.writeHead(503).end();
   if (mode === 'invalid' && pathname.endsWith('/articles'))
     return send(request, response, { unexpected: true });
