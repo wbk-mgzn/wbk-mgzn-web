@@ -6,6 +6,21 @@ import type { ContentNode } from './metovia/schema';
 
 export const articlesPerPage = 12;
 
+export async function getArticleList(
+  options: Parameters<typeof metovia.articles>[0],
+) {
+  try {
+    return { ...(await metovia.articles(options)), publicationAvailable: true };
+  } catch (error) {
+    if (!isMetoviaError(error, 404)) throw error;
+    return {
+      data: [],
+      page: { nextCursor: null },
+      publicationAvailable: false,
+    };
+  }
+}
+
 export const getArticle = cache((slug: string) =>
   resource(slug, 200, metovia.article),
 );
@@ -96,7 +111,7 @@ const normalize = (value: string) =>
 
 export async function searchArticles(term: string, cursor?: string) {
   const words = normalize(term).split(/\s+/).filter(Boolean);
-  const result = await metovia.articles({ limit: 100, cursor });
+  const result = await getArticleList({ limit: 100, cursor });
   return {
     ...result,
     data: result.data.filter((article) => {

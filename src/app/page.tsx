@@ -9,6 +9,7 @@ import {
 } from '@/components/article-cards';
 import { JsonLd, SectionHeading } from '@/components/catalogue';
 import { ContentNotice, PageLoading } from '@/components/states';
+import { getArticleList } from '@/lib/editorial';
 import { metovia } from '@/lib/metovia/client';
 import { pageMetadata, site } from '@/lib/site';
 
@@ -18,7 +19,13 @@ export const metadata = {
   title: { absolute: site.name },
 };
 
-function QuietEdition({ error = false }: { error?: boolean }) {
+function QuietEdition({
+  error = false,
+  publicationAvailable = true,
+}: {
+  error?: boolean;
+  publicationAvailable?: boolean;
+}) {
   return (
     <section className="quiet-edition">
       <div className="quiet-copy">
@@ -35,9 +42,11 @@ function QuietEdition({ error = false }: { error?: boolean }) {
               Hier erscheinen die Artikel des WBK Magazins, sobald sie
               veröffentlicht sind.
             </p>
-            <Link className="button" href="/rss.xml">
-              RSS-Feed
-            </Link>
+            {publicationAvailable && (
+              <Link className="button" href="/rss.xml">
+                RSS-Feed
+              </Link>
+            )}
           </>
         )}
       </div>
@@ -54,12 +63,15 @@ function QuietEdition({ error = false }: { error?: boolean }) {
 
 async function FrontPage() {
   const [latest, departments] = await Promise.allSettled([
-    metovia.articles({ limit: 30 }),
+    getArticleList({ limit: 30 }),
     metovia.categories(),
   ]);
   if (latest.status === 'rejected') return <QuietEdition error />;
   const [lead, ...rest] = latest.value.data;
-  if (!lead) return <QuietEdition />;
+  if (!lead)
+    return (
+      <QuietEdition publicationAvailable={latest.value.publicationAvailable} />
+    );
   const brief = rest.slice(0, 3);
   const remaining = rest.slice(3);
   const categories =

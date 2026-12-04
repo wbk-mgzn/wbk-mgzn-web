@@ -2,8 +2,12 @@ import { Magazine } from '@/components/chrome';
 import { ArticleGrid } from '@/components/article-cards';
 import { Breadcrumbs, PageHeading, Pagination } from '@/components/catalogue';
 import { EmptyState, ExpiredPage } from '@/components/states';
-import { articlesPerPage, getCursor, readPage } from '@/lib/editorial';
-import { metovia } from '@/lib/metovia/client';
+import {
+  articlesPerPage,
+  getArticleList,
+  getCursor,
+  readPage,
+} from '@/lib/editorial';
 import { pageMetadata } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +25,7 @@ export async function generateMetadata({
 export default async function Latest({ searchParams }: PageProps<'/aktuell'>) {
   const cursor = getCursor((await searchParams).cursor);
   const result = await readPage(cursor, (value) =>
-    metovia.articles({ limit: articlesPerPage, cursor: value }),
+    getArticleList({ limit: articlesPerPage, cursor: value }),
   );
   return (
     <Magazine active="/aktuell">
