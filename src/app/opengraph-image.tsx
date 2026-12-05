@@ -11,17 +11,17 @@ export default function OpenGraphImage() {
         display: 'flex',
         width: '100%',
         height: '100%',
-        background: '#173f33',
-        color: '#faf8ef',
+        background: '#080808',
+        color: '#fafafa',
         alignItems: 'center',
         justifyContent: 'center',
-        border: '26px solid #d5e775',
+        border: '24px solid #202020',
         fontSize: 158,
         fontWeight: 800,
         letterSpacing: '-0.09em',
       }}
     >
-      WBK MGZN<span style={{ color: '#d5e775' }}>.</span>
+      WBK MGZN<span style={{ color: '#ef233c' }}>.</span>
     </div>,
     size,
   );

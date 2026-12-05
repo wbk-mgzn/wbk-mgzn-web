@@ -12,13 +12,13 @@ export default function Icon() {
         height: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#f9f8f2',
-        background: '#173f33',
+        color: '#fafafa',
+        background: '#080808',
         fontWeight: 800,
         fontSize: 44,
       }}
     >
-      W<span style={{ color: '#d5e775' }}>.</span>
+      W<span style={{ color: '#ef233c' }}>.</span>
     </div>,
     size,
   );

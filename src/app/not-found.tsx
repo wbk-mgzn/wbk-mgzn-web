@@ -6,15 +6,12 @@ export default function NotFound() {
     <Magazine>
       <div className="quiet-edition">
         <div className="quiet-copy">
-          <p className="eyebrow">Seite nicht gefunden</p>
+          <p className="eyebrow">404</p>
           <h1>Hier fehlt eine Seite.</h1>
           <p>Die Adresse hat sich möglicherweise geändert.</p>
           <Link className="button" href="/">
             Zur Startseite
           </Link>
-        </div>
-        <div className="quiet-art" aria-hidden="true">
-          <span>404.</span>
         </div>
       </div>
     </Magazine>

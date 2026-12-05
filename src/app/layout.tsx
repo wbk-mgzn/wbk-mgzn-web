@@ -13,11 +13,6 @@ const masthead = localFont({
   weight: '800',
   variable: '--face-masthead',
 });
-const editorial = localFont({
-  src: '../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2',
-  variable: '--face-editorial',
-  adjustFontFallback: 'Times New Roman',
-});
 const editorialItalic = localFont({
   src: '../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2',
   variable: '--face-editorial-italic',
@@ -47,7 +42,7 @@ export default function RootLayout({
   return (
     <html
       lang="de"
-      className={`${sans.variable} ${masthead.variable} ${editorial.variable} ${editorialItalic.variable}`}
+      className={`${sans.variable} ${masthead.variable} ${editorialItalic.variable}`}
     >
       <body>
         <a href="#inhalt" className="skip-link">

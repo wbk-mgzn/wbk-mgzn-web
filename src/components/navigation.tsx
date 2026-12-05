@@ -1,138 +1,47 @@
 import Link from 'next/link';
-import { ChevronDown, Menu, Search } from 'lucide-react';
-import type { Category } from '@/lib/metovia/schema';
+import { ArrowUpRight } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { categoryPath } from '@/lib/site';
-import { NavDisclosure } from './nav-disclosure';
+import type { Category } from '@/lib/metovia/schema';
 
-function NavigationLinks({
-  categories,
-  editions,
+export function NavigationLinks({
+  categories = [],
+  editions = false,
   active,
 }: {
-  categories: Category[];
-  editions: boolean;
+  categories?: Category[];
+  editions?: boolean;
   active?: string;
 }) {
+  const links = [
+    { href: '/', label: 'Startseite' },
+    { href: '/aktuell', label: 'Aktuell' },
+    ...categories.map(({ slug, name }) => ({
+      href: categoryPath(slug),
+      label: name,
+    })),
+    ...(editions ? [{ href: '/ausgaben', label: 'Ausgaben' }] : []),
+  ];
+
   return (
-    <>
-      <li>
-        <Link
-          href="/aktuell"
-          aria-current={active === '/aktuell' ? 'page' : undefined}
-        >
-          Aktuell
-        </Link>
-      </li>
-      {categories.map((category) => {
-        const path = categoryPath(category.slug);
-        return (
-          <li key={category.id}>
+    <nav aria-label="Ressorts">
+      <ul className="menu-links">
+        {links.map(({ href, label }, index) => (
+          <li
+            key={href}
+            style={{ '--item': Math.min(index, 9) } as CSSProperties}
+          >
             <Link
-              href={path}
-              aria-current={active === path ? 'page' : undefined}
+              href={href}
+              prefetch={false}
+              aria-current={active === href ? 'page' : undefined}
             >
-              {category.name}
+              {label}
+              <ArrowUpRight size={25} aria-hidden />
             </Link>
           </li>
-        );
-      })}
-      {editions && (
-        <li>
-          <Link
-            href="/ausgaben"
-            aria-current={active === '/ausgaben' ? 'page' : undefined}
-          >
-            Ausgaben
-          </Link>
-        </li>
-      )}
-    </>
-  );
-}
-
-export function DesktopNavigation({
-  categories,
-  editions,
-  active,
-}: {
-  categories: Category[];
-  editions: boolean;
-  active?: string;
-}) {
-  return (
-    <nav className="desktop-nav" aria-label="Ressorts">
-      <ul className="nav-links">
-        <NavigationLinks
-          categories={categories.slice(0, 4)}
-          editions={editions}
-          active={active}
-        />
-        {categories.length > 4 && (
-          <li>
-            <NavDisclosure
-              label={
-                <>
-                  Weitere Ressorts <ChevronDown size={15} aria-hidden />
-                </>
-              }
-            >
-              <ul className="disclosure-panel">
-                {categories.slice(4).map((category) => {
-                  const path = categoryPath(category.slug);
-                  return (
-                    <li key={category.id}>
-                      <Link
-                        href={path}
-                        aria-current={active === path ? 'page' : undefined}
-                      >
-                        {category.name}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </NavDisclosure>
-          </li>
-        )}
+        ))}
       </ul>
     </nav>
-  );
-}
-
-export function MobileNavigation({
-  categories,
-  editions,
-  active,
-}: {
-  categories: Category[];
-  editions: boolean;
-  active?: string;
-}) {
-  return (
-    <nav className="mobile-nav" aria-label="Ressorts">
-      <NavDisclosure
-        label={
-          <>
-            <Menu size={19} aria-hidden /> Menü
-          </>
-        }
-      >
-        <ul className="disclosure-panel">
-          <NavigationLinks
-            categories={categories}
-            editions={editions}
-            active={active}
-          />
-        </ul>
-      </NavDisclosure>
-    </nav>
-  );
-}
-
-export function SearchLink() {
-  return (
-    <Link className="search-link" href="/suche">
-      <Search size={17} aria-hidden /> <span>Suche</span>
-    </Link>
   );
 }

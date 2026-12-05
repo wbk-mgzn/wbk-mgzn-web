@@ -8,13 +8,17 @@ import {
   ImageCaption,
 } from './article-cards';
 import { Share } from './share';
+import { ViewTransition } from 'react';
+import { FadeContent } from './react-bits/fade-content';
 
 export function ArticleHeader({ article }: { article: Article }) {
   return (
     <>
-      <header className="article-heading">
+      <header className="wrap article-heading">
         <CategoryLabel category={article.category} />
-        <h1>{article.title}</h1>
+        <FadeContent className="article-title">
+          <h1>{article.title}</h1>
+        </FadeContent>
         {article.excerpt && <p className="article-deck">{article.excerpt}</p>}
         <div className="article-byline">
           <ArticleMetadata
@@ -29,11 +33,9 @@ export function ArticleHeader({ article }: { article: Article }) {
       </header>
       {article.cover && (
         <figure className="detail-cover">
-          <EditorialImage
-            cover={article.cover}
-            priority
-            sizes="(width < 1350px) 94vw, 1240px"
-          />
+          <ViewTransition name={`cover-${article.id}`}>
+            <EditorialImage cover={article.cover} priority sizes="100vw" />
+          </ViewTransition>
           <ImageCaption
             caption={article.cover.caption}
             copyright={article.cover.copyright}

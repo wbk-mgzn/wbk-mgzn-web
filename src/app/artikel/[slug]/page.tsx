@@ -3,6 +3,7 @@ import { permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { Magazine } from '@/components/chrome';
 import { ArticleHeader } from '@/components/article-detail';
+import { ReadingProgress } from '@/components/article/reading-progress';
 import { Breadcrumbs, JsonLd, SectionHeading } from '@/components/catalogue';
 import { ContentRenderer } from '@/components/content-renderer';
 import { ArticleGrid } from '@/components/article-cards';
@@ -64,7 +65,7 @@ async function RelatedArticles({ article }: { article: Article }) {
     .slice(0, 3);
   if (!related?.length) return null;
   return (
-    <section className="editorial-section related-articles">
+    <section className="wrap editorial-section related-articles">
       <SectionHeading
         title={
           article.category
@@ -93,9 +94,15 @@ export default async function ArticlePage({
     : [{ name: 'Aktuell', path: '/aktuell' }];
   const image = article.seo.image ?? article.cover;
   return (
-    <Magazine active={category ? categoryPath(category.slug) : '/aktuell'}>
-      <Breadcrumbs items={[...breadcrumbs, { name: article.title, path }]} />
-      <article>
+    <Magazine
+      reading
+      active={category ? categoryPath(category.slug) : '/aktuell'}
+    >
+      <ReadingProgress articleId="magazine-article" />
+      <div className="wrap">
+        <Breadcrumbs items={[...breadcrumbs, { name: article.title, path }]} />
+      </div>
+      <article id="magazine-article">
         <ArticleHeader article={article} />
         <ContentRenderer content={article.content} media={article.media} />
         <JsonLd
@@ -127,7 +134,13 @@ export default async function ArticlePage({
           }}
         />
       </article>
-      <Suspense fallback={<PageLoading />}>
+      <Suspense
+        fallback={
+          <div className="wrap">
+            <PageLoading />
+          </div>
+        }
+      >
         <RelatedArticles article={article} />
       </Suspense>
     </Magazine>

@@ -134,6 +134,11 @@ const cards = [
     'archivfundstueck',
     'Ein älterer Beitrag aus dem Archiv.',
   ],
+  ...Array.from({ length: 300 }, (_, index) => [
+    `Beitrag aus dem Langzeitarchiv ${index + 1}`,
+    `langzeitarchiv-${index + 1}`,
+    'Ein Beitrag aus dem Testarchiv.',
+  ]),
 ].map(([title, slug, excerpt], index) => ({
   id: id(100 + index),
   publicationId,

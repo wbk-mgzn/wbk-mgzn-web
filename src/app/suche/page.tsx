@@ -30,7 +30,7 @@ export default async function SearchPage({
     : null;
   const params = new URLSearchParams({ q: term });
   return (
-    <Magazine>
+    <Magazine active="/suche">
       <Breadcrumbs items={[{ name: 'Suche', path: '/suche' }]} />
       <PageHeading title="Suche" />
       <SearchForm term={term} />

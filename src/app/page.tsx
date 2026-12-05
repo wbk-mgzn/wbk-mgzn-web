@@ -2,14 +2,20 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Magazine } from '@/components/chrome';
 import {
-  ArticleCard,
   ArticleGrid,
-  CategorySection,
+  EditionCard,
   FeaturedArticle,
 } from '@/components/article-cards';
 import { JsonLd, SectionHeading } from '@/components/catalogue';
 import { ContentNotice, PageLoading } from '@/components/states';
-import { getArticleList } from '@/lib/editorial';
+import { DigitalOpening } from '@/components/creative/opening';
+import { CreativeMotion } from '@/components/creative/creative-motion';
+import {
+  CategoryExplorer,
+  EditorialSequence,
+  EditorialMarquee,
+} from '@/components/creative/editorial-sections';
+import { getArticleList, getLatestEdition } from '@/lib/editorial';
 import { metovia } from '@/lib/metovia/client';
 import { pageMetadata, site } from '@/lib/site';
 
@@ -19,100 +25,70 @@ export const metadata = {
   title: { absolute: site.name },
 };
 
-function QuietEdition({
-  error = false,
-  publicationAvailable = true,
-}: {
-  error?: boolean;
-  publicationAvailable?: boolean;
-}) {
-  return (
-    <section className="quiet-edition">
-      <div className="quiet-copy">
-        {error ? (
-          <ContentNotice />
-        ) : (
-          <>
-            <h1>
-              Hier beginnt
-              <br />
-              das Magazin.
-            </h1>
-            <p>
-              Hier erscheinen die Artikel des WBK Magazins, sobald sie
-              veröffentlicht sind.
-            </p>
-            {publicationAvailable && (
-              <Link className="button" href="/rss.xml">
-                RSS-Feed
-              </Link>
-            )}
-          </>
-        )}
-      </div>
-      <div className="quiet-art" aria-hidden="true">
-        <span>
-          WBK
-          <br />
-          MGZN.
-        </span>
-      </div>
-    </section>
-  );
-}
-
 async function FrontPage() {
-  const [latest, departments] = await Promise.allSettled([
+  const [latest, departments, edition] = await Promise.allSettled([
     getArticleList({ limit: 30 }),
     metovia.categories(),
+    getLatestEdition(),
   ]);
-  if (latest.status === 'rejected') return <QuietEdition error />;
+  if (latest.status === 'rejected')
+    return (
+      <div className="wrap">
+        <ContentNotice />
+      </div>
+    );
   const [lead, ...rest] = latest.value.data;
   if (!lead)
     return (
-      <QuietEdition publicationAvailable={latest.value.publicationAvailable} />
+      <section className="wrap quiet-edition">
+        <h1>Hier beginnt das Magazin.</h1>
+        <p>
+          Hier erscheinen die Artikel des WBK Magazins, sobald sie
+          veröffentlicht sind.
+        </p>
+        {latest.value.publicationAvailable && (
+          <Link className="button" href="/rss.xml">
+            RSS-Feed
+          </Link>
+        )}
+      </section>
     );
-  const brief = rest.slice(0, 3);
-  const remaining = rest.slice(3);
+
+  const recent = rest.slice(0, 3);
+  const sequence = rest.slice(3, 8);
   const categories =
     departments.status === 'fulfilled' ? departments.value : [];
-  const sections = categories
-    .map((category) => ({
-      category,
-      articles: remaining
-        .filter((article) => article.category?.id === category.id)
-        .slice(0, 3),
-    }))
-    .filter((section) => section.articles.length >= 2)
-    .slice(0, 5);
-  const sectionIds = new Set(
-    sections.flatMap(({ articles }) => articles.map(({ id }) => id)),
-  );
-  const grid = remaining.filter(({ id }) => !sectionIds.has(id)).slice(0, 6);
   return (
     <>
-      <div className={`front-grid${brief.length ? '' : ' front-single'}`}>
+      <div className="wrap">
         <FeaturedArticle article={lead} />
-        {brief.length > 0 && (
-          <section className="front-brief" aria-labelledby="latest-heading">
-            <h2 id="latest-heading" className="eyebrow">
-              Aktuell
-            </h2>
-            {brief.map((article) => (
-              <ArticleCard key={article.id} article={article} variant="brief" />
-            ))}
-          </section>
-        )}
       </div>
-      {grid.length > 0 && (
-        <section className="editorial-section">
-          <SectionHeading title="Weitere Artikel" href="/aktuell" />
-          <ArticleGrid articles={grid} />
+      {recent.length > 0 && (
+        <>
+          <EditorialMarquee categories={categories} />
+          <section className="wrap editorial-section">
+            <SectionHeading title="Aktuell" href="/aktuell" />
+            <ArticleGrid articles={recent} emphasized />
+          </section>
+        </>
+      )}
+      {sequence.length > 1 && <EditorialSequence articles={sequence} />}
+      {categories.length > 0 && (
+        <CategoryExplorer
+          categories={categories}
+          articles={latest.value.data}
+        />
+      )}
+      {edition.status === 'fulfilled' && edition.value && (
+        <section className="wrap editorial-section front-edition">
+          <SectionHeading
+            title="Neueste Ausgabe"
+            href="/ausgaben"
+            linkLabel="Alle Ausgaben"
+          />
+          <EditionCard edition={edition.value} heading="h3" />
         </section>
       )}
-      {sections.map((section) => (
-        <CategorySection key={section.category.id} {...section} />
-      ))}
     </>
   );
 }
@@ -129,9 +105,19 @@ export default function Home() {
           inLanguage: site.language,
         }}
       />
-      <Suspense fallback={<PageLoading />}>
-        <FrontPage />
-      </Suspense>
+      <DigitalOpening />
+      <CreativeMotion />
+      <div id="leitartikel" className="home-editorial">
+        <Suspense
+          fallback={
+            <div className="wrap">
+              <PageLoading />
+            </div>
+          }
+        >
+          <FrontPage />
+        </Suspense>
+      </div>
     </Magazine>
   );
 }

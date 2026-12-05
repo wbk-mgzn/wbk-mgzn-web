@@ -1,12 +1,18 @@
 import { Search } from 'lucide-react';
 
-export function SearchForm({ term }: { term: string }) {
+export function SearchForm({
+  term = '',
+  id = 'search-query',
+}: {
+  term?: string;
+  id?: string;
+}) {
   return (
     <form className="search-form" role="search" method="get" action="/suche">
-      <label htmlFor="query">Suchbegriff</label>
+      <label htmlFor={id}>Suchbegriff</label>
       <div>
         <input
-          id="query"
+          id={id}
           name="q"
           type="search"
           maxLength={100}
