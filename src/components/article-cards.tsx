@@ -1,14 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { ViewTransition, type ReactNode } from 'react';
 import { mediaPath } from '@/lib/media-urls';
 import type {
   ArticleCardData,
-  Category,
   Cover,
   EditionCardData,
 } from '@/lib/metovia/schema';
 import { articlePath, categoryPath, editionPath, formatDate } from '@/lib/site';
-import { SectionHeading } from './catalogue';
+import { FadeContent } from './react-bits/fade-content';
+import { ImageReveal } from './creative/image-reveal';
 
 export function ImageCaption({
   caption,
@@ -31,11 +33,13 @@ export function EditorialImage({
   sizes,
   priority = false,
   contain = false,
+  overlay,
 }: {
   cover: Cover;
   sizes: string;
   priority?: boolean;
   contain?: boolean;
+  overlay?: ReactNode;
 }) {
   return (
     <div className={`editorial-image${contain ? ' image-contain' : ''}`}>
@@ -46,6 +50,7 @@ export function EditorialImage({
         sizes={sizes}
         preload={priority}
       />
+      {overlay}
     </div>
   );
 }
@@ -102,10 +107,12 @@ export function ArticleCard({
   article,
   variant = 'standard',
   heading = 'h3',
+  index,
 }: {
   article: ArticleCardData;
-  variant?: 'standard' | 'brief' | 'row';
+  variant?: 'standard' | 'row';
   heading?: 'h2' | 'h3';
+  index?: number;
 }) {
   const Heading = heading;
   const href = articlePath(article.slug);
@@ -113,24 +120,31 @@ export function ArticleCard({
     <article
       className={`article-card card-${variant} ${article.cover ? 'has-cover' : 'no-cover'}`}
     >
-      {variant !== 'brief' && article.cover && (
+      {article.cover && (
         <div className="card-cover">
           <EditorialImage
             cover={article.cover}
             sizes={
               variant === 'row'
-                ? '(width < 640px) 25vw, 200px'
-                : '(width < 640px) 92vw, (width < 900px) 45vw, 31vw'
+                ? '(width < 640px) 26vw, 230px'
+                : '(width < 640px) 92vw, (width < 1024px) 47vw, (width < 1440px) 36vw, 520px'
             }
           />
         </div>
       )}
       <div className="card-copy">
+        {index !== undefined && (
+          <span className="article-index" aria-hidden="true">
+            {String(index).padStart(2, '0')}
+          </span>
+        )}
         <CategoryLabel category={article.category} />
         <Heading>
-          <Link href={href}>{article.title}</Link>
+          <Link href={href} data-cursor="Lesen">
+            {article.title}
+          </Link>
         </Heading>
-        {variant !== 'brief' && article.excerpt && <p>{article.excerpt}</p>}
+        {article.excerpt && <p>{article.excerpt}</p>}
         <div className="card-date">
           <DateLabel value={article.publishedAt} />
         </div>
@@ -145,23 +159,41 @@ export function FeaturedArticle({ article }: { article: ArticleCardData }) {
     <article
       className={`featured-article ${article.cover ? 'has-cover' : 'no-cover'}`}
     >
-      {article.cover && (
-        <div className="feature-cover">
-          <EditorialImage
-            cover={article.cover}
-            sizes="(width < 760px) 94vw, (width < 1400px) 64vw, 865px"
-            priority
-          />
-        </div>
-      )}
-      <div className="feature-copy">
+      <FadeContent className="feature-copy">
         <CategoryLabel category={article.category} />
         <h1>
-          <Link href={href}>{article.title}</Link>
+          <Link href={href} data-cursor="Lesen">
+            {article.title}
+          </Link>
         </h1>
         {article.excerpt && <p>{article.excerpt}</p>}
         <ArticleMetadata article={article} />
-      </div>
+        <Link
+          className="feature-action"
+          href={href}
+          data-magnet
+          aria-label={`Artikel lesen – ${article.title}`}
+        >
+          <span>
+            Artikel lesen <ArrowUpRight size={20} aria-hidden />
+          </span>
+        </Link>
+      </FadeContent>
+      {article.cover && (
+        <figure className="feature-cover">
+          <ViewTransition name={`cover-${article.id}`}>
+            <EditorialImage
+              cover={article.cover}
+              sizes="(width < 768px) 94vw, (width < 1440px) 54vw, 860px"
+              overlay={<ImageReveal />}
+            />
+          </ViewTransition>
+          <ImageCaption
+            caption={article.cover.caption}
+            copyright={article.cover.copyright}
+          />
+        </figure>
+      )}
     </article>
   );
 }
@@ -169,14 +201,23 @@ export function FeaturedArticle({ article }: { article: ArticleCardData }) {
 export function ArticleGrid({
   articles,
   heading = 'h3',
+  emphasized = false,
 }: {
   articles: ArticleCardData[];
   heading?: 'h2' | 'h3';
+  emphasized?: boolean;
 }) {
   return (
-    <div className="article-grid">
-      {articles.map((article) => (
-        <ArticleCard key={article.id} article={article} heading={heading} />
+    <div
+      className={emphasized ? 'article-grid editorial-grid' : 'article-grid'}
+    >
+      {articles.map((article, index) => (
+        <ArticleCard
+          key={article.id}
+          article={article}
+          heading={heading}
+          index={emphasized ? index + 1 : undefined}
+        />
       ))}
     </div>
   );
@@ -200,25 +241,13 @@ export function ArticleList({
   );
 }
 
-export function CategorySection({
-  category,
-  articles,
+export function EditionCard({
+  edition,
+  heading: Heading = 'h2',
 }: {
-  category: Category;
-  articles: ArticleCardData[];
+  edition: EditionCardData;
+  heading?: 'h2' | 'h3';
 }) {
-  return (
-    <section className="editorial-section">
-      <SectionHeading
-        title={category.name}
-        href={categoryPath(category.slug)}
-      />
-      <ArticleGrid articles={articles} />
-    </section>
-  );
-}
-
-export function EditionCard({ edition }: { edition: EditionCardData }) {
   const path = editionPath(edition.slug);
   return (
     <article
@@ -237,9 +266,9 @@ export function EditionCard({ edition }: { edition: EditionCardData }) {
         <p className="eyebrow">
           Ausgabe {edition.issueNumber} · {edition.year}
         </p>
-        <h2>
+        <Heading>
           <Link href={path}>{edition.title}</Link>
-        </h2>
+        </Heading>
         {edition.subtitle && <p>{edition.subtitle}</p>}
         <div className="card-date">
           <DateLabel value={edition.publishedAt} />

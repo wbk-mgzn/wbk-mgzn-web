@@ -62,15 +62,19 @@ async function resource<T>(
   }
 }
 
-export const availableEditions = cache(async () => {
+export const getLatestEdition = cache(async () => {
   try {
-    return (await metovia.editions({ limit: 1 })).data.length > 0;
+    return (await metovia.editions({ limit: 1 })).data[0] ?? null;
   } catch (error) {
     // Older deployments and publications without this optional scope hide the archive.
-    if (isMetoviaError(error, 403, 404, 405)) return false;
+    if (isMetoviaError(error, 403, 404, 405)) return null;
     throw error;
   }
 });
+
+export async function availableEditions() {
+  return Boolean(await getLatestEdition());
+}
 
 export async function readPage<T>(
   cursor: string | undefined,

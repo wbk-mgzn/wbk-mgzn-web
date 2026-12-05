@@ -24,24 +24,30 @@ Publikation und Schlüssel werden in Metovia unter **Einstellungen → Content A
 
 ## Designsystem
 
-- Papierweiß bildet den Hintergrund. Waldgrün führt Masthead, Linien, Navigation und Aktionen. Limettengrün markiert die Wortmarke und das typografische Motiv im Leerzustand.
-- Barlow Condensed trägt die Wortmarke, Instrument Serif die redaktionellen Überschriften und DM Sans die Lesetexte, Navigation und Metadaten. Next.js lädt die Schriften lokal mit passenden Fallbacks.
-- Die Startseite kombiniert Leitartikel, kompakte Meldungen und Ressortstrecken. Kartenformen, Seitenränder und Bildformate wechseln an gemeinsamen Breakpoints. Bei wenig Inhalt baut sich die Seite um die vorhandenen Artikel auf.
-- Die Prosa hat eine eigene Lesebreite. Tabellen können innerhalb des Artikels horizontal scrollen. Fokusmarkierungen, Sprunglink und reduzierte Bewegung ergänzen die responsive Navigation.
+- Obsidian, Carbon und Platin bilden die monochrome Oberfläche. Signalrot markiert den Punkt der Wortmarke, Links und ausgewählte Interaktionen.
+- Barlow Condensed trägt Wortmarke und Überschriften. DM Sans übernimmt Navigation und Metadaten. Georgia und Instrument Serif geben Fließtext und Zitaten einen ruhigeren Rhythmus.
+- Die Startseite verbindet einen bildschirmfüllenden WebGL-Einstieg mit Leitartikel, aktuellen Beiträgen, horizontaler Artikelstrecke und Ressortnavigation. Jede redaktionelle Sektion setzt veröffentlichte Metovia-Inhalte voraus.
+- Artikeldetails kombinieren ein randabfallendes Cover, Lesefortschritt und schmale Serifentypografie. Tabellen können innerhalb des Artikels horizontal scrollen. Suche und Navigation verwenden native modale Dialoge.
 
 ## Architektur
 
-| Pfad                       | Zuständigkeit                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------- |
-| `src/app`                  | App-Router-Seiten, Metadaten, Freigabezustände, RSS, XML-Sitemap, robots.txt und Medienroute      |
-| `src/components`           | Masthead, Navigation, redaktionelle Layouts, Artikelkarten, Rich Text, Suche und Seitennavigation |
-| `src/lib/metovia`          | Serverseitiger, typisierter API-Client und Zod-Validierung der dokumentierten Antworten           |
-| `src/lib/editorial.ts`     | Artikelabfragen, Ressorts, Lesedauer, Suchabgleich und Cursorbehandlung                           |
-| `src/lib/site-pages.ts`    | Veröffentlichung freigegebener Magazin-, Kontakt- und Rechtstexte                                 |
-| `tests`                    | Lokaler Metovia-Vertragsserver, synthetische Inhalte und Browser-Tests                            |
-| `.github/workflows/ci.yml` | Formatierung, Lint, Typecheck, Build und Chromium-Tests                                           |
+| Pfad                       | Zuständigkeit                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/app`                  | App-Router-Seiten, Metadaten, Freigabezustände, RSS, XML-Sitemap, robots.txt und Medienroute |
+| `src/components`           | Magazinshell, redaktionelle Layouts, Artikelkarten, Rich Text und Suche                      |
+| `src/components/creative`  | Chromskulptur, Reflexionsszene, Bildshader und scrollgesteuerte Artikelstrecke               |
+| `src/app/*css`             | Farb- und Bewegungstokens, Layout, Lesebereich und Creative Experience                       |
+| `src/lib/metovia`          | Serverseitiger, typisierter API-Client und Zod-Validierung der dokumentierten Antworten      |
+| `src/lib/editorial.ts`     | Artikelabfragen, Ressorts, Lesedauer, Suchabgleich und Cursorbehandlung                      |
+| `src/lib/site-pages.ts`    | Veröffentlichung freigegebener Magazin-, Kontakt- und Rechtstexte                            |
+| `tests`                    | Lokaler Metovia-Vertragsserver, synthetische Inhalte und Browser-Tests                       |
+| `.github/workflows/ci.yml` | Formatierung, Lint, Typecheck, Build und Chromium-Tests                                      |
 
-Next.js Server Components liefern den Hauptinhalt und die Metadaten. Die Navigation benutzt native Disclosure-Elemente. Teilen, Zustimmung zu Drittanbieter-Einbettungen und Fehler-Reset sind interaktiv. Bilder werden anhand freigegebener Metovia-Medien-IDs über denselben Origin geladen und mit Sharp in den von Next Image angeforderten Größen ausgeliefert. Die Anwendung greift ausschließlich über die Content API auf Metovia zu.
+Next.js Server Components liefern den Hauptinhalt und die Metadaten. Die Startseite lädt das Creative-Web-Bundle nach der Hydrierung. Bilder werden anhand freigegebener Metovia-Medien-IDs über denselben Origin geladen und mit Sharp in den von Next Image angeforderten Größen ausgeliefert. Die Anwendung greift ausschließlich über die Content API auf Metovia zu.
+
+Die Chromskulptur besteht aus zwei gefalteten, prozeduralen Bändern. Three.js und React Three Fiber rendern die Geometrie, Drei erzeugt die Lichtreflexionen und Postprocessing ergänzt bei ausreichender Leistung Bloom. Eigene GLSL-Effekte verformen das Metall und enthüllen das Leitbild in einem kurzen Durchlauf. Außerhalb des Viewports pausiert die Szene. Bei reduzierter Bewegung oder fehlendem WebGL zeigt der Einstieg einen optimierten Frame derselben Skulptur. Die Startseiten-Strecke verwendet GSAP ScrollTrigger mit Lenis auf geeigneten Geräten und natives horizontales Scrollen auf Touch-Geräten. Motion steuert den optionalen Cursorhinweis. React View Transitions verbinden Seitenwechsel und Leitbild, wo der Browser die API unterstützt.
+
+FadeContent, StaggeredMenu, Magnet und ScrollVelocity sind für das Magazin adaptierte React-Bits-Muster. Die Anpassungen verwenden CSS, native Dialoge und die vorhandene Scroll-Orchestrierung. Quellstand und Code sind in der [offiziellen Registry](https://reactbits.dev/r/registry.json) und im [React-Bits-Repository](https://github.com/DavidHDev/react-bits/tree/5427a690fb5f489113f83cbfbde0f29e7f345e0c) dokumentiert. Die [Lizenz](docs/react-bits-license.md) gilt für die übernommenen Teile.
 
 ## Metovia-Endpunkte
 
@@ -89,18 +95,21 @@ pnpm test:e2e
 
 Der Browser-Test startet den lokalen Vertragsserver und zwei lokale Production-Build-Instanzen. Dadurch lassen sich Preview-Regeln, Produktions-Sitemap, Medien und Änderungen am Veröffentlichungsstatus reproduzierbar prüfen. Der Server lauscht nur auf Loopback. Beispielartikel, Beispiel-Key und Testbilder liegen vollständig unter `tests/` beziehungsweise in der Playwright-Konfiguration. Der Production Build verwendet die serverseitigen Metovia-Variablen.
 
-Der lokale Prüflauf bestand Formatprüfung, ESLint, TypeScript, Production Build und acht Chromium-Tests. Die Tests decken unter anderem 320 bis 1440 Pixel Bildschirmbreite, mobile Tastaturnavigation, Axe-Prüfungen auf der Start- und Artikelseite, ungültige Cursor, fehlende Bilder und Byline, API-Ausfälle, Rate Limits und den Widerruf von Inhalten ab. Der Browser meldete für die Startseite lokal 361 ms bis zum Ladeereignis bei Desktop-Breite und 94 ms bei Mobildarstellung im selben Browserkontext. Die Messung verwendet den Loopback-Testserver. Werte der Live-Website und Core Web Vitals aus dem Feld können nach dem Launch erhoben werden.
+Die Chromium-Tests prüfen die Startseite bei 390, 768, 1024, 1440 und 1920 Pixeln. Weitere Fälle decken die Tastaturnavigation, Axe-Prüfungen, den Lesefortschritt, das Scrollen durch die horizontale Strecke, Suche, fehlende Bilder und Metadaten, reduzierte Bewegung, deaktiviertes WebGL, API-Ausfälle und den Widerruf von Inhalten ab. Die Prüfung verwendet den lokalen Vertragsserver und Playwrights Chromium mit SwiftShader.
 
 ### Browser-Aufnahmen
 
 Die Aufnahmen zeigen den Production Build im lokalen Testprofil mit Beispielinhalten.
 
-| Ansicht                                 | Aufnahme                             |
-| --------------------------------------- | ------------------------------------ |
-| Startseite, 1440 × 1100                 | [Desktop](docs/qa/desktop.png)       |
-| Startseite, 390 × 960                   | [Mobil](docs/qa/mobil.png)           |
-| Artikel, 1440 × 1100                    | [Artikeldetail](docs/qa/artikel.png) |
-| Startseite ohne veröffentlichte Artikel | [Leerzustand](docs/qa/leer.png)      |
+| Ansicht                                 | Aufnahme                                                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| WebGL-Startseite, 1440 × 1100           | [Desktop](docs/qa/desktop.png)                                                                        |
+| Startseite, 390 × 960                   | [Mobil](docs/qa/mobil.png)                                                                            |
+| Startseite, weitere Breiten             | [768 px](docs/qa/start-768.png), [1024 px](docs/qa/start-1024.png), [1920 px](docs/qa/start-1920.png) |
+| Leitartikel und Textstrecke             | [Leitartikel](docs/qa/leitartikel.png), [Strecke](docs/qa/strecke.png)                                |
+| Artikel, 1440 × 1100                    | [Artikeldetail](docs/qa/artikel.png)                                                                  |
+| Modale Dialoge                          | [Navigation](docs/qa/menue.png), [Suche](docs/qa/suche.png)                                           |
+| Startseite ohne veröffentlichte Artikel | [Leerzustand](docs/qa/leer.png)                                                                       |
 
 Für neue Aufnahmen `QA_SCREENSHOT_DIR=docs/qa` setzen und die Browser-Tests ausführen. Die fotografischen [Testbilder](tests/assets/README.md) stammen von Unsplash und liegen außerhalb der Produktionsrouten.
 

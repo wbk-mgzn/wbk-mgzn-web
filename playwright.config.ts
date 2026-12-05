@@ -15,6 +15,13 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: 'http://127.0.0.1:3198',
     channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL,
+    launchOptions: {
+      args: [
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+      ],
+    },
     trace: 'retain-on-failure',
   },
   webServer: [

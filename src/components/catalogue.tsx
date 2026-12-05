@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { absolute } from '@/lib/site';
 
 export function SectionHeading({
@@ -22,6 +22,7 @@ export function SectionHeading({
           aria-label={`${linkLabel ?? 'Alle Artikel'} – ${title}`}
         >
           {linkLabel ?? 'Alle Artikel'}
+          <ArrowUpRight size={17} aria-hidden />
         </Link>
       )}
     </header>

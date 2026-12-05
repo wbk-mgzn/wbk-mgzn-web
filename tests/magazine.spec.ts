@@ -47,9 +47,10 @@ test.beforeEach(async ({ request }) => {
   ).toBe(204);
 });
 
-test('Startseite lädt das Leitbild, bietet Tastaturzugang und hält das Raster über drei Größen', async ({
+test('Startseite rendert WebGL, Navigation und Editorial über fünf Bildschirmbreiten', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -58,6 +59,12 @@ test('Startseite lädt das Leitbild, bietet Tastaturzugang und hält das Raster 
   await page.setViewportSize({ width: 1440, height: 1100 });
   const response = await page.goto('/');
   expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+  await expect(page.locator('.opening-visual')).toHaveAttribute(
+    'data-ready',
+    'true',
+    { timeout: 15_000 },
+  );
+  await expect(page.locator('.chrome-canvas canvas')).toBeVisible();
   await expect(
     page.getByRole('heading', { name: lead, level: 1 }),
   ).toBeVisible();
@@ -68,9 +75,6 @@ test('Startseite lädt das Leitbild, bietet Tastaturzugang und hält das Raster 
         .evaluate((image: HTMLImageElement) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
-  await expect(
-    page.getByRole('link', { name: 'Stadtleben', exact: true }).first(),
-  ).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(
     page.getByRole('link', { name: 'Zum Inhalt springen' }),
@@ -84,16 +88,22 @@ test('Startseite lädt das Leitbild, bietet Tastaturzugang und hält das Raster 
   await checkOverflow(page);
   await reportNavigationTiming(page, 'Desktop');
   await screenshot(page, 'desktop.png');
+  await page.getByRole('link', { name: 'Zum Magazin' }).click();
+  await expect(page).toHaveURL(/#leitartikel$/);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(600);
+  await screenshot(page, 'leitartikel.png');
   const a11y = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
   expect(a11y.violations).toEqual([]);
-  await page.getByText('Weitere Ressorts', { exact: true }).click();
-  await expect(
-    page.getByRole('link', { name: 'Fotografie', exact: true }).first(),
-  ).toBeVisible();
-  await page.setViewportSize({ width: 820, height: 1000 });
-  await checkOverflow(page);
+  for (const width of [768, 1024, 1920]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await checkOverflow(page);
+    await screenshot(page, `start-${width}.png`);
+  }
   await page.setViewportSize({ width: 390, height: 960 });
   await page.goto('/');
   await expect(
@@ -109,15 +119,18 @@ test('Startseite lädt das Leitbild, bietet Tastaturzugang und hält das Raster 
   await checkOverflow(page);
   await reportNavigationTiming(page, 'Mobil');
   await screenshot(page, 'mobil.png');
-  const menu = page.locator('.mobile-nav details');
-  const trigger = menu.locator('summary');
-  const activeCategory = menu.locator('a[href="/ressort/fotografie"]');
-  await expect(activeCategory).toBeAttached();
-  await trigger.click();
-  await expect(menu).toHaveJSProperty('open', true);
+  const menu = page.getByRole('dialog', { name: 'Navigation' });
+  const trigger = page.getByRole('button', { name: 'Menü', exact: true });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Menü schließen' }),
+  ).toBeFocused();
+  await screenshot(page, 'menue.png');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await expect(menu).toHaveJSProperty('open', false);
+  await expect(menu).toBeHidden();
   await trigger.click();
   await page
     .getByRole('navigation', { name: 'Ressorts' })
@@ -126,8 +139,12 @@ test('Startseite lädt das Leitbild, bietet Tastaturzugang und hält das Raster 
   await expect(
     page.getByRole('heading', { name: 'Fotografie', level: 1 }),
   ).toBeVisible();
-  await expect(activeCategory).toHaveAttribute('aria-current', 'page');
-  await expect(menu).toHaveJSProperty('open', false);
+  await expect(menu).toBeHidden();
+  await trigger.click();
+  await expect(menu.getByRole('link', { name: 'Fotografie' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   expect(errors).toEqual([]);
 });
 
@@ -169,6 +186,18 @@ test('Artikel rendert Metadaten, Rich Text, Medien, Lesedauer und datensparsame 
   await expect(page.getByRole('table')).toContainText(
     'Menschen kommen für eine Pause.',
   );
+  await page
+    .getByText('Testabschnitt 20.', { exact: false })
+    .scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      page
+        .locator('.reading-progress')
+        .evaluate((bar) =>
+          Number(new DOMMatrix(getComputedStyle(bar).transform).a),
+        ),
+    )
+    .toBeGreaterThan(0.1);
   await expect(
     page.getByText('Testabschnitt 35.', { exact: false }),
   ).toBeVisible();
@@ -221,7 +250,9 @@ test('Ein Artikel ohne Bild und Byline sowie lange Titel funktionieren auf schma
   await expect(
     page.getByRole('heading', { name: lead, level: 1 }),
   ).toBeVisible();
-  await expect(page.locator('.front-brief, .feature-cover')).toHaveCount(0);
+  await expect(
+    page.locator('.editorial-grid, .feature-cover, .editorial-sequence'),
+  ).toHaveCount(0);
   await checkOverflow(page);
 });
 
@@ -252,12 +283,107 @@ test('Ressorts ändern sich zur Laufzeit und Archivseiten übernehmen den Cursor
   await expect(page.getByRole('heading', { name: lead })).toBeVisible();
 });
 
+test('Reduced Motion und deaktiviertes WebGL behalten den Einstieg und alle Inhalte', async ({
+  browser,
+}) => {
+  for (const reduced of [true, false]) {
+    const context = await browser.newContext({
+      baseURL: 'http://127.0.0.1:3198',
+      reducedMotion: reduced ? 'reduce' : 'no-preference',
+      viewport: { width: 390, height: 900 },
+    });
+    try {
+      if (!reduced) {
+        await context.addInitScript(() => {
+          const original = HTMLCanvasElement.prototype.getContext;
+          Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+            value(this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+              return type.startsWith('webgl')
+                ? null
+                : Reflect.apply(original, this, [type, ...args]);
+            },
+          });
+        });
+      }
+      const page = await context.newPage();
+      await page.goto('/');
+      await expect(page.locator('.opening-visual')).toHaveAttribute(
+        'data-ready',
+        'false',
+      );
+      await expect(page.locator('.opening-still')).toBeVisible();
+      expect((await context.request.get('/chrome-ribbon.webp')).ok()).toBe(
+        true,
+      );
+      await page.getByRole('link', { name: 'Zum Magazin' }).click();
+      await expect(
+        page.getByRole('heading', { name: lead, level: 1 }),
+      ).toBeVisible();
+      await expect(
+        page.locator('.chrome-canvas canvas, .shader-reveal'),
+      ).toHaveCount(0);
+      if (reduced)
+        await expect(page.locator('.creative-cursor')).toHaveCount(0);
+      await checkOverflow(page);
+      await page.getByRole('link', { name: `Artikel lesen – ${lead}` }).click();
+      await expect(page).toHaveURL(new RegExp(articlePath + '$'));
+      await page.goBack();
+      await expect(page).toHaveURL(/#leitartikel$/);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('Die horizontale Strecke folgt dem Scrollen im großen Archiv', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto('/');
+  const sequence = page.locator('.editorial-sequence');
+  await expect(sequence).toHaveAttribute('data-pinned', 'true');
+  await page.evaluate(() => document.fonts.ready);
+  await sequence.evaluate((section) => {
+    window.scrollTo(
+      0,
+      section.getBoundingClientRect().top + window.scrollY + 220,
+    );
+  });
+  const track = sequence.locator('.sequence-track');
+  await expect
+    .poll(() =>
+      track.evaluate(
+        (element) => new DOMMatrix(getComputedStyle(element).transform).m41,
+      ),
+    )
+    .toBeLessThan(-100);
+  await expect
+    .poll(() =>
+      sequence
+        .locator('.sequence-sticky')
+        .evaluate((element) => Math.abs(element.getBoundingClientRect().top)),
+    )
+    .toBeLessThan(2);
+  await checkOverflow(page);
+  await screenshot(page, 'strecke.png');
+});
+
 test('Suche findet passende Metadaten in älteren Cursor-Abschnitten', async ({
   page,
 }) => {
-  await page.goto('/suche');
-  await page.getByLabel('Suchbegriff').fill('ungewohnliches archivfundstuck');
-  await page.getByRole('button', { name: 'Suchen' }).click();
+  await page.goto('/');
+  const trigger = page.getByRole('link', { name: 'Suche', exact: true });
+  await trigger.click();
+  const overlay = page.getByRole('dialog', { name: 'Magazin durchsuchen' });
+  await expect(overlay.getByLabel('Suchbegriff')).toBeFocused();
+  await screenshot(page, 'suche.png');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await overlay
+    .getByLabel('Suchbegriff')
+    .fill('ungewohnliches archivfundstuck');
+  await overlay.getByRole('button', { name: 'Suchen' }).click();
   await expect(
     page.getByRole('heading', { name: 'Keine Treffer in diesem Abschnitt.' }),
   ).toBeVisible();
@@ -329,6 +455,8 @@ test('Widerruf, leere Responses, fehlende Verbindung und Rate Limits bleiben sic
   page,
   request,
 }) => {
+  test.setTimeout(60_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const media = await request.get(`${imagePath}?w=320`);
   expect(media.status()).toBe(200);
   expect(media.headers()['cache-control']).toContain('no-store');
@@ -349,6 +477,7 @@ test('Widerruf, leere Responses, fehlende Verbindung und Rate Limits bleiben sic
   await expect(
     page.getByRole('link', { name: 'Ausgaben', exact: true }),
   ).toHaveCount(0);
+  await page.locator('.quiet-edition').scrollIntoViewIfNeeded();
   await screenshot(page, 'leer.png');
   await request.post(`${fixtureOrigin}/__state?mode=hidden-publication`);
   await page.goto('/');
@@ -358,6 +487,7 @@ test('Widerruf, leere Responses, fehlende Verbindung und Rate Limits bleiben sic
   await expect(
     page.getByRole('link', { name: 'RSS-Feed', exact: true }),
   ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
   await page.getByRole('link', { name: 'Aktuell', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Noch keine Artikel veröffentlicht.' }),
