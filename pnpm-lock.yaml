@@ -450,7 +450,7 @@ packages:
     resolution: {integrity: sha512-CZWV/q6TTe8ta61cZXjfnnHsfWIdFhms03M9T7Cnd5y2mdpylJM0rF1qRq+wsQVRMLz1OYPVEBU9ph2Bx8cxrg==}
 
   '@metovia/article-renderer@1.1.0':
-    resolution: {integrity: sha512-gLoX/Kunw/7bJiSAgt1o+VFQVZJAoT1VBt/UJhOXLOawnX5CUFdmcG7hBT1Fumn7WPYUpXbBNgjxfLAUmP0ulg==}
+    resolution: {integrity: sha512-LD5xuYuBoiKw604GIgB95qlL8q8Bf3LwKmA0r4lhrawaZXwZr+cvWgIhvEgo9QahccpZDy2v7oRqUF8QfyXHiA==}
     peerDependencies:
       react: ^19
       react-dom: ^19
