@@ -125,3 +125,16 @@ Vor der Produktionsfreigabe:
 2. Freigegebene Texte für Über das Magazin, Redaktion, Kontakt, Impressum und Datenschutz bereitstellen. Jede Seite wird nach Eintrag in `publishedSitePages` unter `/magazin/<slug>` samt Footer-Link und Sitemap-Eintrag erreichbar.
 3. Das Vercel-Projekt mit GitHub und `main` verbinden. Einen geschützten Preview-Build mit den vorgesehenen Variablen und Zugriffsrechten für die Freigabe prüfen.
 4. Die Domain-Zuordnung mit der bestehenden Auslieferung abstimmen und beim Cutover Canonical, WWW-Weiterleitung, robots.txt, Sitemap und RSS über die Live-Domain prüfen.
+
+### Artikel-Renderer
+
+Der Artikelbody nutzt `@metovia/article-renderer` 1.1.0 ohne das
+Metovia-Stylesheet. WBK liefert das Layout, die Bilddarstellung mit
+Bildnachweisen und die bestehende Einwilligung für externe Inhalte. Ein
+eigenständiger serverseitiger Client liefert veröffentlichte Daten und
+autorisiert die Medien für die gewählte Publikation.
+
+Der Versionspin setzt das öffentliche npm-Release voraus. Der
+[Renderer-PR](https://github.com/metovia-app/metovia-renderer/pull/1) enthält
+Build und Release-Workflow. Vor Freigabe mit `pnpm install --frozen-lockfile`
+aus öffentlichen Quellen installieren und den Produktionsbuild prüfen.

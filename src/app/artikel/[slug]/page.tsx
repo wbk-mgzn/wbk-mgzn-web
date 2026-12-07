@@ -5,7 +5,7 @@ import { Magazine } from '@/components/chrome';
 import { ArticleHeader } from '@/components/article-detail';
 import { ReadingProgress } from '@/components/article/reading-progress';
 import { Breadcrumbs, JsonLd, SectionHeading } from '@/components/catalogue';
-import { ContentRenderer } from '@/components/content-renderer';
+import { ArticleBody } from '@/components/article-body';
 import { ArticleGrid } from '@/components/article-cards';
 import { PageLoading } from '@/components/states';
 import { getArticle } from '@/lib/editorial';
@@ -104,7 +104,7 @@ export default async function ArticlePage({
       </div>
       <article id="magazine-article">
         <ArticleHeader article={article} />
-        <ContentRenderer content={article.content} media={article.media} />
+        <ArticleBody article={article} />
         <JsonLd
           value={{
             '@context': 'https://schema.org',

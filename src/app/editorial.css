@@ -412,23 +412,23 @@ input::placeholder {
   border: 0;
   border-top: 1px solid var(--line);
 }
-.info-box,
+.information-box,
 .missing-media,
 .embed-placeholder {
   background: var(--color-carbon);
   padding: 1rem;
   font: 0.93rem/1.6 var(--font-sans);
 }
-.info-box {
+.information-box {
   border-left: 2px solid var(--color-silver);
 }
-.info-box[data-kind='warning'] {
+.information-box[data-kind='warning'] {
   border-color: var(--color-signal);
 }
-.info-box[data-kind='tip'] {
+.information-box[data-kind='tip'] {
   border-color: var(--color-titanium);
 }
-.table-scroll {
+.article-table-scroll {
   overflow: auto;
   max-width: 100%;
 }

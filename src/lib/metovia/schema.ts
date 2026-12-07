@@ -89,7 +89,7 @@ const mark = z.object({
 export type ContentNode = {
   type: z.infer<typeof block>;
   text?: string;
-  attrs?: Record<string, unknown>;
+  attrs?: Record<string, string | number | number[] | null>;
   marks?: z.infer<typeof mark>[];
   content?: ContentNode[];
 };
@@ -98,7 +98,12 @@ const contentNode = z.lazy((): z.ZodType<ContentNode> =>
   z.object({
     type: block,
     text: z.string().optional(),
-    attrs: z.record(z.string(), z.unknown()).optional(),
+    attrs: z
+      .record(
+        z.string(),
+        z.union([z.string(), z.number(), z.array(z.number()), z.null()]),
+      )
+      .optional(),
     marks: z.array(mark).max(4).optional(),
     content: z.array(contentNode).optional(),
   }),
