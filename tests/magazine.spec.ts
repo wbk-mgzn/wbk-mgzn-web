@@ -119,6 +119,7 @@ test('Startseite rendert WebGL, Navigation und Editorial über fünf Bildschirmb
   await checkOverflow(page);
   await reportNavigationTiming(page, 'Mobil');
   await screenshot(page, 'mobil.png');
+  const nativeMenu = page.locator('dialog.menu-overlay');
   const menu = page.getByRole('dialog', { name: 'Navigation' });
   const trigger = page.getByRole('button', { name: 'Menü', exact: true });
   await trigger.focus();
@@ -130,7 +131,7 @@ test('Startseite rendert WebGL, Navigation und Editorial über fünf Bildschirmb
   await screenshot(page, 'menue.png');
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
-  await expect(menu).toBeHidden();
+  await expect(nativeMenu).toHaveJSProperty('open', false);
   await trigger.click();
   await page
     .getByRole('navigation', { name: 'Ressorts' })
@@ -139,7 +140,7 @@ test('Startseite rendert WebGL, Navigation und Editorial über fünf Bildschirmb
   await expect(
     page.getByRole('heading', { name: 'Fotografie', level: 1 }),
   ).toBeVisible();
-  await expect(menu).toBeHidden();
+  await expect(nativeMenu).toHaveJSProperty('open', false);
   await trigger.click();
   await expect(menu.getByRole('link', { name: 'Fotografie' })).toHaveAttribute(
     'aria-current',
