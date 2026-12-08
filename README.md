@@ -134,7 +134,6 @@ Bildnachweisen und die bestehende Einwilligung für externe Inhalte. Ein
 eigenständiger serverseitiger Client liefert veröffentlichte Daten und
 autorisiert die Medien für die gewählte Publikation.
 
-Der Versionspin setzt das öffentliche npm-Release voraus. Der
-[Renderer-PR](https://github.com/metovia-app/metovia-renderer/pull/1) enthält
-Build und Release-Workflow. Vor Freigabe mit `pnpm install --frozen-lockfile`
-aus öffentlichen Quellen installieren und den Produktionsbuild prüfen.
+Der Versionspin wird aus dem öffentlichen npm-Registry installiert. Die
+[Metovia-Renderer-Dokumentation](https://github.com/metovia-app/metovia-renderer/blob/main/docs/integration.md)
+beschreibt die öffentlichen Exporte und die Versionskompatibilität.
